@@ -1,0 +1,6 @@
+/app/%SystemDrive%/
+/scripts/__pycache__/
+/docs/agent-runs/
+.env
+.env.*
+!.env.example

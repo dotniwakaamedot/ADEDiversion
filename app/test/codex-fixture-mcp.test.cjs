@@ -1,0 +1,20 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {spawn}=require('node:child_process');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+test('fixture MCP responds to initialize and tool listing', {timeout:5000}, async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'codex-mcp-fixture-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const marker=path.join(dir,'marker');
+ const p=spawn(process.execPath,[path.resolve(__dirname,'../../scripts/codex-fixture-mcp.cjs')],{env:{...process.env,FIXTURE_MCP_MARKER:marker},stdio:['pipe','pipe','ignore']});
+ const lines=[];let buffer='';p.stdout.on('data',x=>{buffer+=x;const parts=buffer.split('\n');buffer=parts.pop();for(const s of parts)lines.push(JSON.parse(s));});
+ p.stdin.end([JSON.stringify({jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2025-03-26'}}),JSON.stringify({jsonrpc:'2.0',id:2,method:'tools/list'})].join('\n')+'\n');
+ const code=await new Promise((resolve,reject)=>{p.once('error',reject);p.once('close',resolve);});
+ assert.equal(code,0);assert.equal(fs.readFileSync(marker,'utf8'),'started');
+ assert.equal(fs.readFileSync(marker+'.initialized','utf8'),'seen');assert.equal(fs.readFileSync(marker+'.listed','utf8'),'seen');
+ assert.equal(lines[0].id,1);assert.equal(lines[0].result.protocolVersion,'2025-03-26');
+ assert.equal(lines[1].id,2);assert.deepEqual(lines[1].result.tools,[]);
+});

@@ -1,0 +1,25 @@
+{
+  "name": "orcaver-diversion",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Windows Diversion workspace client",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc && node scripts/build-reader.cjs && node scripts/copy-static.cjs",
+    "package:windows": "npm run build && node scripts/package-windows.cjs",
+    "start": "electron .",
+    "test": "npm run build && node --test test/*.test.cjs ../scripts/codex-dialogue-evidence.test.cjs ../scripts/owned-acceptance-app-driver.test.cjs",
+    "smoke": "npm run build && node test/smoke.cjs",
+    "smoke:diversion": "npm run build && node test/smoke-diversion.cjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.13",
+    "electron": "45.4.1",
+    "typescript": "6.0.2"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
+    "node-pty": "1.1.0"
+  }
+}
